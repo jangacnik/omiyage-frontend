@@ -16,6 +16,18 @@ describe('ThumbnailImage', () => {
     expect(screen.queryByTestId('thumbnail-placeholder')).not.toBeInTheDocument()
   })
 
+  it('hides the image behind a loading placeholder until it has loaded', () => {
+    render(<ThumbnailImage imageKey="uploads/a.png" alt="card" />)
+
+    expect(screen.getByAltText('card')).toHaveClass('invisible')
+    expect(screen.getByTestId('thumbnail-loading')).toBeInTheDocument()
+
+    fireEvent.load(screen.getByAltText('card'))
+
+    expect(screen.getByAltText('card')).not.toHaveClass('invisible')
+    expect(screen.queryByTestId('thumbnail-loading')).not.toBeInTheDocument()
+  })
+
   it('falls back to the placeholder when the image fails to load', () => {
     render(<ThumbnailImage imageKey="uploads/missing.png" alt="card" />)
 

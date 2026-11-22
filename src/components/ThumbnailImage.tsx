@@ -1,11 +1,11 @@
-import { useState } from 'react'
 import { mediaUrl } from '../lib/media'
 import { ImageIcon } from './icons'
+import { useImageStatus } from './useImageStatus'
 
 /** A thumbnail box that always fills its allotted space: the image sits centered on a flat
  *  background, uncropped. `className` controls the box's size/shape (e.g. `h-20 w-20 rounded-lg`),
- *  same as a plain `<img>` would have been sized before. Shows a placeholder icon when there is
- *  no image or it fails to load. */
+ *  same as a plain `<img>` would have been sized before. Pulses while the image loads and shows
+ *  a placeholder icon when there is no image or it fails to load. */
 export function ThumbnailImage({
   imageKey,
   alt = '',
@@ -15,24 +15,28 @@ export function ThumbnailImage({
   alt?: string
   className?: string
 }) {
-  const [failedKey, setFailedKey] = useState<string | null>(null)
-  const showImage = imageKey && failedKey !== imageKey
+  const src = imageKey ? mediaUrl(imageKey) : undefined
+  const { status, imgProps } = useImageStatus(src)
+  const loading = src && status === 'loading'
   return (
-    <div className={`flex items-center justify-center overflow-hidden bg-mist text-muted ${className}`}>
-      {showImage ? (
+    <div
+      className={`relative flex items-center justify-center overflow-hidden bg-mist text-muted ${loading ? 'animate-pulse motion-reduce:animate-none' : ''} ${className}`}
+    >
+      {src && status !== 'error' ? (
         <img
-          src={mediaUrl(imageKey)}
+          {...imgProps}
+          src={src}
           alt={alt}
           loading="lazy"
           decoding="async"
-          onError={() => setFailedKey(imageKey)}
-          className="h-full w-full object-contain"
+          className={`h-full w-full object-contain ${loading ? 'invisible' : ''}`}
         />
       ) : (
         <span data-testid="thumbnail-placeholder">
           <ImageIcon size={20} />
         </span>
       )}
+      {loading && <span data-testid="thumbnail-loading" className="sr-only">Loading image</span>}
     </div>
   )
 }
