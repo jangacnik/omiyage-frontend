@@ -24,8 +24,10 @@ describe('safeReturnPath (properties)', () => {
     fc.pre(isOrdinary(path))
     const result = safeReturnPath(path)
     const url = new URL(path, window.location.origin)
-    fc.pre(url.origin === window.location.origin)
-    expect(result).toBe(url.pathname + url.search + url.hash)
+    const normalised = url.pathname + url.search + url.hash
+    // Dot segments can normalise to a protocol-relative path (`/.//` becomes `//`), which is rightly rejected.
+    fc.pre(url.origin === window.location.origin && !normalised.startsWith('//'))
+    expect(result).toBe(normalised)
   })
 
   test.prop([fc.webPath()])('round-trips through the login link', (path) => {
