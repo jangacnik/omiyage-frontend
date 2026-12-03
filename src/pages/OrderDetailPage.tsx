@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import {
   isItemLocked,
   orderDisplayName,
@@ -298,6 +298,7 @@ export function OrderDetailPage() {
   const submitForShipping = useSubmitForShipping()
   const leaveShipment = useLeaveShipment()
   const confirm = useConfirm()
+  const justSent = (useLocation().state as { justSent?: boolean } | null)?.justSent === true
 
   if (isLoading) return <Spinner fullPage label="Fetching order" />
   if (isError && !(error instanceof ApiError && error.status === 404)) {
@@ -351,8 +352,16 @@ export function OrderDetailPage() {
   return (
     <div className="card flex flex-col gap-3">
       <Link to="/orders" className="self-start text-sm text-muted hover:text-forest">
-        ← My orders
+        ← My requests
       </Link>
+      {justSent && (
+        <div role="status" className="flex flex-col gap-1 rounded-lg bg-mint/40 px-3 py-2 text-sm text-ink sm:flex-row sm:items-center sm:justify-between">
+          <span>Request sent! Each item's status updates here as we work on it.</span>
+          <Link to="/orders/new" className="font-medium text-forest hover:underline">
+            Make another request
+          </Link>
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-3">
         <OrderNicknameEditor order={order} />
         <OrderStatusBadge status={order.status} />

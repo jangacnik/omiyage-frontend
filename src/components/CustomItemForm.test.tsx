@@ -25,7 +25,7 @@ describe('CustomItemForm', () => {
     const groups = screen.getAllByRole('group').filter((group) => group.tagName === 'FIELDSET')
     expect(groups.map((group) => group.querySelector('legend')?.textContent)).toEqual(['Basics', 'Pricing', 'Details'])
     expect(groups[0]).toContainElement(screen.getByLabelText('Title'))
-    expect(groups[1]).toContainElement(screen.getByLabelText('Max price'))
+    expect(groups[1]).toContainElement(screen.getByLabelText(/^Max price/))
     expect(groups[2]).toContainElement(screen.getByLabelText('Condition'))
     expect(screen.getByRole('button', { name: 'Add item' })).toHaveClass('btn-primary')
   })
@@ -38,6 +38,7 @@ describe('CustomItemForm', () => {
     fireEvent.click(screen.getByLabelText('Increase quantity'))
     fireEvent.click(screen.getByRole('button', { name: 'Add item' }))
 
-    await waitFor(() => expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({ input: expect.objectContaining({ quantity: 2 }) })))
+    await waitFor(() => expect(onAdd).toHaveBeenCalled())
+    expect(onAdd.mock.calls[0][0]).toMatchObject({ input: { quantity: 2 } })
   })
 })

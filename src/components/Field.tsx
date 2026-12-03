@@ -6,12 +6,15 @@ import { cloneElement, isValidElement, useId, type ReactElement, type ReactNode 
  *  a native control through aria-describedby; `error` also sets aria-invalid and is announced. */
 export function Field({
   label,
+  optional,
   hint,
   error,
   className,
   children,
 }: {
   label: string
+  /** Adds a muted "(optional)" after the label instead of a separate hint line. */
+  optional?: boolean
   hint?: string
   error?: string
   className?: string
@@ -32,7 +35,10 @@ export function Field({
   return (
     <div className={`flex flex-col gap-1 ${className ?? ''}`}>
       <label className="flex flex-col gap-1">
-        <span className="field-label">{label}</span>
+        <span className="field-label">
+          {label}
+          {optional && <span className="font-normal text-muted"> (optional)</span>}
+        </span>
         {control}
       </label>
       {hint && (

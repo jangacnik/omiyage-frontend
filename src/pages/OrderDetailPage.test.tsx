@@ -125,7 +125,7 @@ describe('OrderDetailPage', () => {
     await user.click(await screen.findByRole('button', { name: 'Try again' }))
 
     expect(await screen.findByText('Ghibli museum ticket')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '← My orders' })).toHaveAttribute('href', '/orders')
+    expect(screen.getByRole('link', { name: '← My requests' })).toHaveAttribute('href', '/orders')
   })
 
   it('saves link, max price and description from the edit dialog', async () => {
@@ -372,7 +372,7 @@ describe('OrderDetailPage', () => {
 
     await user.click(await screen.findByText('Add item'))
     await user.type(screen.getByLabelText('Title'), 'Studio Ghibli tote bag')
-    await user.type(screen.getByLabelText('Link to store page'), 'https://example.com/tote')
+    await user.type(screen.getByLabelText(/^Link to store page/), 'https://example.com/tote')
     await user.click(screen.getByText('Add item'))
 
     // Max price is always EUR now - fixed by policy, no currency picker in this form anymore.
