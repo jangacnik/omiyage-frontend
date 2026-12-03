@@ -11,6 +11,12 @@ export function RequireAuth() {
 
 export function RequireAdmin() {
   const claims = useAuthStore((s) => s.claims)
-  if (claims?.role !== 'ADMIN') return <Navigate to="/inventory" replace />
+  if (claims?.role !== 'ADMIN') return <Navigate to="/" replace />
   return <Outlet />
+}
+
+/** Members land on their requests, admins on the order queue. */
+export function HomeRedirect() {
+  const claims = useAuthStore((s) => s.claims)
+  return <Navigate to={claims?.role === 'ADMIN' ? '/admin/orders' : '/orders'} replace />
 }

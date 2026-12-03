@@ -17,7 +17,7 @@ function renderWithGuard(guard: () => ReactElement, initialPath: string) {
   const router = createMemoryRouter(
     [
       { path: '/login', element: <LoginProbe /> },
-      { path: '/inventory', element: <div>inventory page</div> },
+      { path: '/', element: <div>home page</div> },
       {
         element: guard(),
         children: [{ path: '/protected', element: <div>protected page</div> }],
@@ -59,12 +59,12 @@ describe('RequireAdmin', () => {
     useAuthStore.setState({ token: null, claims: null })
   })
 
-  it('redirects a non-admin user to /inventory', () => {
+  it('redirects a non-admin user home', () => {
     const token = makeFakeToken({ sub: 'u1', nickname: 'bob', role: 'USER', exp: futureExp })
     useAuthStore.getState().login(token)
 
     renderWithGuard(() => <RequireAdmin />, '/protected')
-    expect(screen.getByText('inventory page')).toBeInTheDocument()
+    expect(screen.getByText('home page')).toBeInTheDocument()
   })
 
   it('renders the protected route for an admin', () => {

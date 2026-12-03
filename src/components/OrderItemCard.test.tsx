@@ -7,7 +7,6 @@ import type { OrderItemDto } from '../types/api'
 function item(overrides: Partial<OrderItemDto> = {}): OrderItemDto {
   return {
     id: 'item-1',
-    inventoryItemId: null,
     title: 'Kit Kat matcha',
     description: null,
     imageKey: null,

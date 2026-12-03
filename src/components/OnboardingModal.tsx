@@ -36,8 +36,7 @@ export function OnboardingModal() {
         </h2>
         <ul className="mb-4 flex flex-col gap-2 text-sm text-ink/80">
           <li>
-            <strong className="text-ink">Browse the inventory</strong> for things already in stock, or start a{' '}
-            <strong className="text-ink">new request</strong> for anything else you'd like brought back.
+            Start a <strong className="text-ink">new request</strong> for anything you'd like brought back from Japan.
           </li>
           <li>
             Add a photo to a request so it's easy to tell exactly what you mean — paste one straight from your

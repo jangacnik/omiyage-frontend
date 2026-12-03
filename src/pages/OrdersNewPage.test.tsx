@@ -6,7 +6,7 @@ import { Route, Routes } from 'react-router-dom'
 import { server } from '../test/server'
 import { renderWithProviders } from '../test/renderWithProviders'
 import { OrdersNewPage } from './OrdersNewPage'
-import type { InventoryItem, OrderDto } from '../types/api'
+import type { OrderDto } from '../types/api'
 
 const BASE = 'http://localhost:8081'
 
@@ -32,7 +32,6 @@ describe('OrdersNewPage', () => {
     )
 
     renderPage(['/orders/new'])
-    await user.click(screen.getByText("Can't find it? Create a custom request"))
 
     await user.type(screen.getByLabelText('Title'), 'Ghibli museum ticket')
     await user.type(screen.getByLabelText('Max price'), '2000')
@@ -49,18 +48,16 @@ describe('OrdersNewPage', () => {
     })
   })
 
-  it('collapses the custom item form after adding an item', async () => {
+  it('clears the item form for the next item after adding one', async () => {
     const user = userEvent.setup()
 
     renderPage(['/orders/new'])
-    await user.click(screen.getByText("Can't find it? Create a custom request"))
 
     await user.type(screen.getByLabelText('Title'), 'Ghibli museum ticket')
     await user.click(screen.getByText('Add item'))
 
     expect(await screen.findByText(/Ghibli museum ticket/)).toBeInTheDocument()
-    expect(screen.queryByLabelText('Title')).not.toBeInTheDocument()
-    expect(screen.getByText("Can't find it? Create a custom request")).toBeInTheDocument()
+    expect(screen.getByLabelText('Title')).toHaveValue('')
   })
 
   it('sends the entered nickname when submitting', async () => {
@@ -74,7 +71,6 @@ describe('OrdersNewPage', () => {
     )
 
     renderPage(['/orders/new'])
-    await user.click(screen.getByText("Can't find it? Create a custom request"))
 
     await user.type(screen.getByLabelText('Order name'), "Grandma's gifts")
     await user.type(screen.getByLabelText('Title'), 'Ghibli museum ticket')
@@ -95,7 +91,6 @@ describe('OrdersNewPage', () => {
     )
 
     renderPage(['/orders/new'])
-    await user.click(screen.getByText("Can't find it? Create a custom request"))
 
     await user.type(screen.getByLabelText('Title'), 'Ghibli museum ticket')
     await user.click(screen.getByText('Add item'))
@@ -110,7 +105,6 @@ describe('OrdersNewPage', () => {
     server.use(http.post(`${BASE}/api/orders`, () => HttpResponse.json({ error: 'One of the items could not be requested.' }, { status: 500 })))
 
     renderPage(['/orders/new'])
-    await user.click(screen.getByText("Can't find it? Create a custom request"))
     await user.type(screen.getByLabelText('Title'), 'Ghibli museum ticket')
     await user.click(screen.getByText('Add item'))
     await user.click(screen.getByText('Submit request'))
@@ -119,57 +113,4 @@ describe('OrdersNewPage', () => {
     expect(screen.getByLabelText('Order name')).toBeInTheDocument()
   })
 
-  it('adds an inventory item found via search, without opening the custom form', async () => {
-    const user = userEvent.setup()
-    const item: InventoryItem = {
-      id: 'item-1',
-      title: 'Kit Kat matcha',
-      description: null,
-      link: null,
-      condition: 'NEW',
-      priceAmount: 1200,
-      currency: 'JPY',
-      stockQuantity: 3,
-      status: 'ACTIVE',
-      images: [],
-      categories: [],
-      tags: [],
-      isPreorder: false,
-      expectedReleaseDate: null,
-      weight: null,
-      boughtPrice: null,
-      profitEur: null,
-    }
-    let capturedBody: unknown = null
-    server.use(
-      http.get(`${BASE}/api/inventory`, () => HttpResponse.json({ content: [item], page: 0, size: 20, totalElements: 1, totalPages: 1 })),
-      http.post(`${BASE}/api/orders`, async ({ request }) => {
-        capturedBody = await request.json()
-        return HttpResponse.json({ id: 'new-order-id', status: 'REQUESTED' } as Partial<OrderDto>, { status: 201 })
-      }),
-    )
-
-    renderPage(['/orders/new'])
-    await user.type(screen.getByLabelText('Search inventory'), 'Kit Kat')
-    await user.click(await screen.findByText('Kit Kat matcha'))
-
-    expect(screen.getByText('Kit Kat matcha')).toBeInTheDocument()
-    expect(screen.queryByLabelText('Title')).not.toBeInTheDocument()
-
-    await user.click(screen.getByText('Submit request'))
-
-    await waitFor(() => expect(capturedBody).toMatchObject({ items: [{ inventoryItemId: 'item-1' }] }))
-  })
-
-  it("offers a custom request when the search finds nothing", async () => {
-    const user = userEvent.setup()
-    server.use(http.get(`${BASE}/api/inventory`, () => HttpResponse.json({ content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 })))
-
-    renderPage(['/orders/new'])
-    await user.type(screen.getByLabelText('Search inventory'), 'Nonexistent thing')
-
-    await user.click(await screen.findByText('Create a custom request instead'))
-
-    expect(screen.getByLabelText('Title')).toBeInTheDocument()
-  })
 })

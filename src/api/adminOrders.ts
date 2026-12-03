@@ -3,7 +3,6 @@ import { api } from '../lib/apiClient'
 import type { CreateOrderInput, CreateOrderItemInput, UpdateMyOrderItemInput } from './orders'
 import type {
   AdminOrderSortBy,
-  CombineRequestDto,
   MoveItemsResponseDto,
   OrderDto,
   OrderItemStatus,
@@ -137,17 +136,6 @@ export function useAdminRemoveOrderItem() {
       queryClient.invalidateQueries({ queryKey: ['admin', 'shipments'] })
       queryClient.invalidateQueries({ queryKey: ['admin', 'dashboard'] })
       queryClient.invalidateQueries({ queryKey: ['orders', orderId] })
-    },
-  })
-}
-
-export function useAdminAddOrderItemToInventory() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: ({ orderId, itemId }: { orderId: string; itemId: string }) =>
-      api.post<OrderDto>(`/api/admin/orders/${orderId}/items/${itemId}/add-to-inventory`),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['inventory'] })
     },
   })
 }
@@ -363,21 +351,3 @@ export function useSplitShipment() {
   })
 }
 
-export function useAdminCombineRequests() {
-  return useQuery({
-    queryKey: ['admin', 'combine-requests'],
-    queryFn: () => api.get<CombineRequestDto[]>('/api/admin/combine-requests'),
-  })
-}
-
-export function useAdminForceAcceptCombineRequest() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (id: string) => api.post<CombineRequestDto>(`/api/admin/combine-requests/${id}/force-accept`),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin', 'combine-requests'] })
-      queryClient.invalidateQueries({ queryKey: ['admin', 'shipments'] })
-      queryClient.invalidateQueries({ queryKey: ['admin', 'orders'] })
-    },
-  })
-}

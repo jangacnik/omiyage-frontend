@@ -42,7 +42,6 @@ function order(overrides: Partial<OrderDto> = {}): OrderDto {
     items: [
       {
         id: 'item-1',
-        inventoryItemId: null,
         title: 'Ghibli museum ticket',
         description: null,
         imageKey: null,
@@ -201,7 +200,6 @@ describe('AdminDashboardPage', () => {
     await user.click(screen.getByRole('button', { name: 'Create order' }))
 
     await user.type(screen.getByLabelText('Order name'), 'Test order')
-    await user.click(screen.getByText("Can't find it? Create a custom request"))
     await user.type(screen.getByLabelText('Title'), 'Custom souvenir')
     await user.click(screen.getByText('Add item'))
     await user.click(screen.getByRole('button', { name: 'Create order' }))
@@ -221,7 +219,6 @@ describe('AdminDashboardPage', () => {
     renderWithProviders(<AdminDashboardPage />)
     await screen.findByText('Alice')
     await user.click(screen.getByRole('button', { name: 'Create order' }))
-    await user.click(screen.getByText("Can't find it? Create a custom request"))
     await user.type(screen.getByLabelText('Title'), 'Custom souvenir')
     await user.click(screen.getByText('Add item'))
     await user.click(screen.getByRole('button', { name: 'Create order' }))

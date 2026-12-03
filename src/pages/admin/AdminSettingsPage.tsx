@@ -1,14 +1,11 @@
 import { NavLink, Outlet } from 'react-router-dom'
 
 const TABS = [
-  { to: '/admin/settings/categories', label: 'Categories' },
   { to: '/admin/settings/shipping-rates', label: 'Shipping rates' },
   { to: '/admin/settings/exchange-rate', label: 'Exchange rate' },
-  { to: '/admin/settings/item-templates', label: 'Item templates' },
 ]
 
-/** Admin settings shell - sub-navigation between categories, shipping rates, and (later) any
- *  other admin configuration that doesn't warrant its own top-level nav item. */
+/** Admin settings shell - sub-navigation between shipping rates and the exchange rate. */
 export function AdminSettingsPage() {
   return (
     <div>

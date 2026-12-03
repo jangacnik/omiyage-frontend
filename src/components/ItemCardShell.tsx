@@ -1,9 +1,6 @@
 import type { ReactNode } from 'react'
 
-/** Thumbnail-left, info-right layout shared by every "one item, full details" view in the app -
- *  order items (OrderItemCard) and, since inventory items carry a different shape (an array of
- *  images rather than one imageKey), this lower-level shell so both can look the same without
- *  forcing one type onto the other. */
+/** Thumbnail-left, info-right layout for a "one item, full details" view (OrderItemCard). */
 export function ItemCardShell({
   thumbnail,
   children,

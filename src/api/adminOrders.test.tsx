@@ -6,13 +6,10 @@ import { describe, expect, it } from 'vitest'
 import { server } from '../test/server'
 import {
   useAdminAddOrderItem,
-  useAdminAddOrderItemToInventory,
-  useAdminCombineRequests,
   useAdminCreateOrderForUser,
   useAdminDeleteOrder,
   useAdminDeleteShipment,
   useAdminDeliveredShipments,
-  useAdminForceAcceptCombineRequest,
   useAdminMarkItemPaid,
   useAdminMarkOrderPaid,
   useAdminMarkShipmentPaid,
@@ -89,7 +86,6 @@ describe('adminOrders queries', () => {
     ['useAdminDeliveredShipments', () => useAdminDeliveredShipments(true), '/api/admin/shipments/delivered'],
     ['useAdminShipmentById', () => useAdminShipmentById('s-1'), '/api/admin/shipments/s-1'],
     ['useAdminOrdersForUser', () => useAdminOrdersForUser('u-1'), '/api/admin/orders/by-user/u-1'],
-    ['useAdminCombineRequests', () => useAdminCombineRequests(), '/api/admin/combine-requests'],
   ])('%s GETs %s', async (_name, hook, path) => {
     const captured = captureAll([])
     const { result } = renderHook(hook, { wrapper })
@@ -120,7 +116,6 @@ describe('adminOrders mutations', () => {
     ['useAdminAddOrderItem', useAdminAddOrderItem, { orderId: 'o-1', title: 'Pocky' }, 'POST', '/api/admin/orders/o-1/items', { title: 'Pocky' }],
     ['useAdminUpdateOrderItemContent', useAdminUpdateOrderItemContent, { orderId: 'o-1', itemId: 'i-1', title: 'New' }, 'PATCH', '/api/admin/orders/o-1/items/i-1/details', { title: 'New' }],
     ['useAdminRemoveOrderItem', useAdminRemoveOrderItem, { orderId: 'o-1', itemId: 'i-1' }, 'DELETE', '/api/admin/orders/o-1/items/i-1', undefined],
-    ['useAdminAddOrderItemToInventory', useAdminAddOrderItemToInventory, { orderId: 'o-1', itemId: 'i-1' }, 'POST', '/api/admin/orders/o-1/items/i-1/add-to-inventory', undefined],
     ['useAdminMarkItemPaid', useAdminMarkItemPaid, { orderId: 'o-1', itemId: 'i-1', paid: true }, 'PATCH', '/api/admin/orders/o-1/items/i-1/paid', { paid: true }],
     ['useAdminMarkOrderPaid', useAdminMarkOrderPaid, { orderId: 'o-1', paid: false }, 'PATCH', '/api/admin/orders/o-1/paid', { paid: false }],
     ['useAdminDeleteOrder', useAdminDeleteOrder, 'o-1', 'DELETE', '/api/admin/orders/o-1', undefined],
@@ -133,7 +128,6 @@ describe('adminOrders mutations', () => {
     ['useCombineShipments', useCombineShipments, { shipmentIds: ['s-1', 's-2'], title: 'Box' }, 'POST', '/api/admin/shipments/combine', { shipmentIds: ['s-1', 's-2'], title: 'Box' }],
     ['useAdminMarkShipmentPaid', useAdminMarkShipmentPaid, { shipmentId: 's-1', paid: true }, 'PATCH', '/api/admin/shipments/s-1/paid', { paid: true }],
     ['useSplitShipment', useSplitShipment, { shipmentId: 's-1', orderIds: ['o-1'], title: 'Half' }, 'POST', '/api/admin/shipments/s-1/split', { orderIds: ['o-1'], title: 'Half' }],
-    ['useAdminForceAcceptCombineRequest', useAdminForceAcceptCombineRequest, 'r-1', 'POST', '/api/admin/combine-requests/r-1/force-accept', undefined],
   ]
 
   it.each(cases)('%s sends %s %s with the expected body', async (_name, hook, input, method, path, body) => {
