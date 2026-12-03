@@ -1,8 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { QuantityStepper } from './QuantityStepper'
-import { MAX_ITEM_QUANTITY } from '../store/cartStore'
+import { MAX_ITEM_QUANTITY, QuantityStepper } from './QuantityStepper'
 
 describe('QuantityStepper', () => {
   it('disables "+" at the maximum item quantity by default', () => {

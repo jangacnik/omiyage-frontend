@@ -13,7 +13,6 @@ export type OrderItemStatus = 'REQUESTED' | 'CONFIRMING' | 'BUYING' | 'BOUGHT' |
 export type ShipmentStatus = 'PREPARING' | 'SHIPPED' | 'DELIVERED'
 export type ShipmentDestination = 'SLOVENIA' | 'AUSTRIA'
 export type ShippingMethod = 'EMS' | 'SMALL_PACKET' | 'SURFACE_MAIL'
-export type CombineRequestStatus = 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'CANCELLED'
 export type AdminOrderSortBy = 'UPDATED_AT' | 'CREATED_AT' | 'ITEM_COUNT'
 export type SortDirection = 'ASC' | 'DESC'
 
@@ -25,49 +24,8 @@ export interface Page<T> {
   totalPages: number
 }
 
-export interface Category {
-  id: string
-  name: string
-  slug: string
-}
-
-export interface InventoryItem {
-  id: string
-  title: string
-  description: string | null
-  link: string | null
-  condition: Condition
-  priceAmount: number
-  currency: Currency
-  stockQuantity: number
-  status: 'ACTIVE' | 'ARCHIVED'
-  images: string[]
-  categories: Category[]
-  tags: string[]
-  isPreorder: boolean
-  expectedReleaseDate: string | null
-  weight: number | null
-  // Admin-only cost basis - absent on any response a normal user can read. Always JPY;
-  // priceAmount above is always EUR.
-  boughtPrice: number | null
-  // priceAmount[EUR] - toEur(boughtPrice[JPY]), pre-converted server-side. Admin-only, same
-  // convention as boughtPrice.
-  profitEur: number | null
-}
-
-export interface ItemTemplateDto {
-  id: string
-  name: string
-  title: string | null
-  description: string | null
-  priceAmount: number | null
-  boughtPrice: number | null
-  weight: number | null
-}
-
 export interface OrderItemDto {
   id: string
-  inventoryItemId: string | null
   title: string
   description: string | null
   imageKey: string | null
@@ -156,31 +114,6 @@ export interface OrderSummaryDto {
   itemCount: number
 }
 
-export interface ShipmentSummaryDto {
-  id: string
-  title: string | null
-  itemCount: number
-  totalWeightGrams: number
-}
-
-export interface BrowsableShipmentDto {
-  id: string
-  title: string | null
-  itemCount: number
-  totalWeightGrams: number
-  ownerNickname: string | null
-}
-
-export interface CombineRequestDto {
-  id: string
-  requesterOrder: OrderSummaryDto
-  targetShipment: ShipmentSummaryDto
-  status: CombineRequestStatus
-  createdAt: string
-  respondedAt: string | null
-  resultingShipmentId: string | null
-}
-
 export interface ShipmentMemberDto {
   userId: string
   nickname: string | null
@@ -244,17 +177,6 @@ export interface UserDashboardEntryDto {
   orders: OrderDto[]
   deliveredOrderCount: number
   pendingAmounts: PendingAmountDto[]
-}
-
-export interface BasketLineDto {
-  id: string
-  inventoryItemId: string | null
-  customTitle: string | null
-  customDescription: string | null
-  currency: Currency
-  maxPrice: number | null
-  quantity: number
-  createdAt: string
 }
 
 export interface UserProfileDto {

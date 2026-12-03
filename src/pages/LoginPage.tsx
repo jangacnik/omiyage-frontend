@@ -72,7 +72,7 @@ export function LoginPage() {
         <div className="mb-6 flex flex-col items-center gap-2 text-center">
           <BrandMark size={44} />
           <h1 className="page-title">Omiyage</h1>
-          <p className="text-sm text-muted">Sign in to browse and request souvenirs.</p>
+          <p className="text-sm text-muted">Sign in to request souvenirs from Japan.</p>
         </div>
 
         <form

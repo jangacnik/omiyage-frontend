@@ -59,8 +59,8 @@ describe('OrdersListPage', () => {
 
     renderWithProviders(<OrdersListPage />)
 
-    expect(await screen.findByText('No orders yet')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Browse inventory' })).toHaveAttribute('href', '/inventory')
+    expect(await screen.findByText('No requests yet')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Make a request' })).toHaveAttribute('href', '/orders/new')
   })
 
   it('shows the nickname instead of the id when set, with the id still visible', async () => {
@@ -186,16 +186,4 @@ describe('OrdersListPage', () => {
     expect(screen.queryByText('Requested')).not.toBeInTheDocument()
   })
 
-  it('opens the combine request modal from an open order', async () => {
-    const user = userEvent.setup()
-    server.use(
-      http.get(`${BASE}/api/orders/mine`, () => HttpResponse.json(page([order()]))),
-      http.get(`${BASE}/api/shipments/browsable`, () => HttpResponse.json([])),
-    )
-    renderWithProviders(<OrdersListPage />)
-
-    await user.click(await screen.findByLabelText(/Ask to join another member/))
-
-    expect(await screen.findByRole('dialog')).toBeInTheDocument()
-  })
 })

@@ -1,12 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { orderDisplayName, useMergeMyOrders, useMyOrders } from '../api/orders'
-import { CombineRequestModal } from '../components/CombineRequestModal'
 import { EmptyState } from '../components/EmptyState'
 import { ErrorState } from '../components/ErrorState'
 import { useConfirm } from '../components/confirmContext'
-import { IconButton } from '../components/IconButton'
-import { LinkIcon } from '../components/icons'
 import { Modal } from '../components/Modal'
 import { OrderIcon } from '../components/OrderIcon'
 import { OrderIdHint } from '../components/OrderIdHint'
@@ -68,7 +65,6 @@ export function OrdersListPage() {
   const [page, setPage] = useState(0)
   const [selected, setSelected] = useState<string[]>([])
   const [mergeError, setMergeError] = useState<string | null>(null)
-  const [combiningOrderId, setCombiningOrderId] = useState<string | null>(null)
   const { data, isLoading, isError, refetch, isRefetching } = useMyOrders(page)
   const mergeOrders = useMergeMyOrders()
   const confirm = useConfirm()
@@ -115,26 +111,21 @@ export function OrdersListPage() {
   return (
     <div>
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="page-title">My orders</h1>
-        <div className="flex gap-2 self-start sm:self-auto">
-          <Link to="/combine-requests" className="btn-secondary">
-            Combine requests
-          </Link>
-          <Link to="/orders/new" className="btn-primary">
-            New request
-          </Link>
-        </div>
+        <h1 className="page-title">My requests</h1>
+        <Link to="/orders/new" className="btn-primary self-start sm:self-auto">
+          New request
+        </Link>
       </div>
 
       {isLoading && <Spinner label="Fetching orders" />}
       {isError && <ErrorState message="Could not load your orders." onRetry={() => refetch()} isRetrying={isRefetching} />}
       {data && data.content.length === 0 && (
         <EmptyState
-          title="No orders yet"
-          message="Browse the inventory to start your first order."
+          title="No requests yet"
+          message="Tell us what you'd like from Japan and we'll find it for you."
           action={
-            <Link to="/inventory" className="btn-primary mt-2">
-              Browse inventory
+            <Link to="/orders/new" className="btn-primary mt-2">
+              Make a request
             </Link>
           }
         />
@@ -149,7 +140,7 @@ export function OrdersListPage() {
               {mergeOrders.isPending ? <ButtonSpinner /> : 'Merge selected'}
             </button>
           </div>
-          <p className="text-xs text-muted">Combines these orders of yours into one. To join a shipment with another member instead, use the combine icon on a single order.</p>
+          <p className="text-xs text-muted">Combines these orders of yours into one.</p>
         </div>
       )}
 
@@ -177,16 +168,7 @@ export function OrdersListPage() {
                   <OrderIdHint id={group[0].id} nickname={group[0].nickname} /> — {group[0].items.length} item(s)
                 </Link>
               </div>
-              <div className="flex items-center gap-2">
-                {group[0].open && (
-                  <IconButton
-                    label="Ask to join another member's shipment with this order"
-                    onClick={() => setCombiningOrderId(group[0].id)}
-                    icon={<LinkIcon size={14} />}
-                  />
-                )}
-                <OrderStatusBadge status={group[0].status} />
-              </div>
+              <OrderStatusBadge status={group[0].status} />
             </li>
           ),
         )}
@@ -194,7 +176,6 @@ export function OrdersListPage() {
 
       {data && <Pagination page={data.page} totalPages={data.totalPages} onPageChange={setPage} />}
 
-      {combiningOrderId && <CombineRequestModal orderId={combiningOrderId} onClose={() => setCombiningOrderId(null)} />}
     </div>
   )
 }

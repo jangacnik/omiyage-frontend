@@ -1,7 +1,7 @@
-import { MAX_ITEM_QUANTITY } from '../store/cartStore'
+// Mirrors MAX_ITEM_QUANTITY on the backend (OrderDtos.kt).
+export const MAX_ITEM_QUANTITY = 1000
 
-/** Shared +/- quantity control - the inventory card and item-detail dialog use this to pick how
- *  many of an item to add to the cart in one go, instead of only ever adding one at a time. */
+/** Shared +/- quantity control for an order item's quantity. */
 export function QuantityStepper({
   quantity,
   onChange,

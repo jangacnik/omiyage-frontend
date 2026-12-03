@@ -33,8 +33,7 @@ describe('router', () => {
     localStorage.clear()
     useAuthStore.setState({ token: null, claims: null })
     server.use(
-      http.get(`${BASE}/api/inventory`, () => HttpResponse.json(emptyPage)),
-      http.get(`${BASE}/api/categories`, () => HttpResponse.json([])),
+      http.get(`${BASE}/api/orders/mine`, () => HttpResponse.json(emptyPage)),
     )
   })
 
@@ -57,7 +56,7 @@ describe('router', () => {
       </QueryClientProvider>,
     )
 
-    expect(await screen.findByText('Sign in to browse and request souvenirs.')).toBeInTheDocument()
+    expect(await screen.findByText('Sign in to request souvenirs from Japan.')).toBeInTheDocument()
     expect(warn.mock.calls.flat().join(' ')).not.toMatch(/HydrateFallback/)
     warn.mockRestore()
   })
@@ -71,21 +70,21 @@ describe('router', () => {
   })
 
   it('sends an unauthenticated visitor to the login page', async () => {
-    await router.navigate('/cart')
+    await router.navigate('/orders')
     renderApp()
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
-    expect(await screen.findByText('Sign in to browse and request souvenirs.')).toBeInTheDocument()
+    expect(await screen.findByText('Sign in to request souvenirs from Japan.')).toBeInTheDocument()
     expect(document.title).toBe('Sign in · Omiyage')
   })
 
-  it('redirects the root path to the inventory for a signed-in user', async () => {
+  it("redirects the root path to the member's requests for a signed-in user", async () => {
     signIn('USER')
     await router.navigate('/')
     renderApp()
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/inventory'))
-    await waitFor(() => expect(document.title).toBe('Inventory · Omiyage'))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/orders'))
+    await waitFor(() => expect(document.title).toBe('My requests · Omiyage'))
   })
 
   it('keeps a non-admin out of the admin area', async () => {
@@ -93,15 +92,15 @@ describe('router', () => {
     await router.navigate('/admin/orders')
     renderApp()
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/inventory'))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/orders'))
   })
 
-  it('titles the cart route for a signed-in user', async () => {
+  it('titles the new request route for a signed-in user', async () => {
     signIn('USER')
-    await router.navigate('/cart')
+    await router.navigate('/orders/new')
     renderApp()
 
-    expect(await screen.findByText('Your cart is empty')).toBeInTheDocument()
-    expect(document.title).toBe('Cart · Omiyage')
+    expect(await screen.findByLabelText('Title')).toBeInTheDocument()
+    expect(document.title).toBe('New request · Omiyage')
   })
 })

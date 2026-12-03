@@ -9,15 +9,16 @@ import { Layout } from './Layout'
 
 const futureExp = Math.floor(Date.now() / 1000) + 3600
 
-function renderLayout() {
+function renderLayout(path = '/orders') {
   return renderWithProviders(
     <Routes>
       <Route element={<Layout />}>
-        <Route path="/inventory" element={<div>inventory page</div>} />
+        <Route path="/orders" element={<div>orders page</div>} />
+        <Route path="/orders/new" element={<div>new request page</div>} />
         <Route path="/profile" element={<div>profile page</div>} />
       </Route>
     </Routes>,
-    ['/inventory'],
+    [path],
   )
 }
 
@@ -81,11 +82,19 @@ describe('Layout navigation', () => {
     localStorage.setItem('omiyage.onboarding.dismissed', '1')
   })
 
-  it('links customers to combine requests and lets them skip to content', () => {
+  it('highlights only New request on the new request page', () => {
+    useAuthStore.getState().login(makeFakeToken({ sub: 'u1', nickname: 'bob', role: 'USER', exp: futureExp }))
+    renderLayout('/orders/new')
+
+    expect(screen.getAllByRole('link', { name: 'New request' })[0]).toHaveClass('nav-link-active')
+    expect(screen.getAllByRole('link', { name: 'My requests' })[0]).not.toHaveClass('nav-link-active')
+  })
+
+  it('links customers to a new request and lets them skip to content', () => {
     useAuthStore.getState().login(makeFakeToken({ sub: 'u1', nickname: 'bob', role: 'USER', exp: futureExp }))
     renderLayout()
 
-    expect(screen.getByRole('link', { name: 'Combine requests' })).toHaveAttribute('href', '/combine-requests')
+    expect(screen.getAllByRole('link', { name: 'New request' })[0]).toHaveAttribute('href', '/orders/new')
     expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#main')
   })
 

@@ -11,7 +11,6 @@ export function isItemLocked(item: Pick<OrderItemDto, 'status'>): boolean {
 }
 
 export interface CreateOrderItemInput {
-  inventoryItemId?: string
   title?: string
   description?: string
   imageKey?: string

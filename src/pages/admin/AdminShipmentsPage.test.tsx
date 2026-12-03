@@ -48,7 +48,6 @@ function order(overrides: Partial<OrderDto> = {}): OrderDto {
     items: [
       {
         id: 'item-1',
-        inventoryItemId: null,
         title: 'Ghibli museum ticket',
         description: null,
         imageKey: null,

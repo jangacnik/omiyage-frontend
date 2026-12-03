@@ -424,13 +424,7 @@ export function OrderDetailPage() {
       <OrderTotal order={order} />
 
       {order.open && (
-        <AddItemPanel
-          orderId={order.id}
-          items={order.items}
-          useAddMutation={useAddMyOrderItem}
-          useUpdateMutation={useUpdateMyOrderItem}
-          isLocked={isItemLocked}
-        />
+        <AddItemPanel orderId={order.id} useAddMutation={useAddMyOrderItem} />
       )}
       {order.open && <SplitItemsPanel order={order} />}
     </div>
